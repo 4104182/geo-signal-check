@@ -320,5 +320,29 @@ class LlmsTextTests(unittest.TestCase):
         self.assertFalse(geo_probe.has_llms_text(self.result(self.TEXT, "text/plain", 404)))
 
 
+class HtmlSignalsTests(unittest.TestCase):
+    def test_jsonld_non_string_and_nested_type_entries_do_not_crash(self) -> None:
+        html = (
+            "<html><head><title>Example</title>"
+            '<script type="application/ld+json">'
+            '{"@type": ["Organization", 123, {"@id": "#nested"}, null]}'
+            "</script>"
+            '<script type="application/ld+json">'
+            '{"@graph": [{"@type": ["WebSite", 456, ["nested"]]}]}'
+            "</script>"
+            "</head><body></body></html>"
+        )
+        signals = geo_probe.extract_html_signals(html)
+        self.assertEqual(signals["jsonld_block_count"], 2)
+        self.assertEqual(signals["schema_types"], ["123", "456", "Organization", "WebSite"])
+
+    def test_jsonld_deep_nesting_does_not_crash(self) -> None:
+        deep = "[" * 1500 + "]" * 1500
+        html = f'<script type="application/ld+json">{deep}</script>'
+        signals = geo_probe.extract_html_signals(html)
+        self.assertEqual(signals["jsonld_block_count"], 1)
+        self.assertEqual(signals["schema_types"], [])
+
+
 if __name__ == "__main__":
     unittest.main()
