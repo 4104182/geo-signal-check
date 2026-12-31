@@ -606,6 +606,19 @@ def extract_html_signals(html: str) -> dict[str, Any]:
         flags=re.IGNORECASE | re.DOTALL,
     )
     schema_types: list[str] = []
+
+    def _collect_schema_type(value: Any) -> None:
+        if isinstance(value, list):
+            for entry in value:
+                if isinstance(entry, str):
+                    schema_types.append(entry)
+                elif entry is not None and not isinstance(entry, (dict, list)):
+                    schema_types.append(str(entry))
+        elif isinstance(value, str):
+            schema_types.append(value)
+        elif value is not None and not isinstance(value, dict):
+            schema_types.append(str(value))
+
     for block in ld_blocks:
         try:
             data = json.loads(block.strip())
@@ -615,12 +628,10 @@ def extract_html_signals(html: str) -> dict[str, Any]:
                     if "@graph" in item and isinstance(item["@graph"], list):
                         for node in item["@graph"]:
                             if isinstance(node, dict) and "@type" in node:
-                                t = node["@type"]
-                                schema_types.extend(t if isinstance(t, list) else [str(t)])
+                                _collect_schema_type(node["@type"])
                     elif "@type" in item:
-                        t = item["@type"]
-                        schema_types.extend(t if isinstance(t, list) else [str(t)])
-        except json.JSONDecodeError:
+                        _collect_schema_type(item["@type"])
+        except (json.JSONDecodeError, RecursionError):
             continue
 
     return {
