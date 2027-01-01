@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 def main():
-    names = subprocess.check_output(["git", "ls-files", "-z"]).decode("utf-8").split("\0")
+    names = subprocess.check_output(["git", "ls-files", "-z"], timeout=30).decode("utf-8").split("\0")
     lines = []
     for name in sorted(filter(None, names)):
         if name == "SHA256SUMS.txt":

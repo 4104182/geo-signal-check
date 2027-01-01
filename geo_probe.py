@@ -33,6 +33,10 @@ import argparse
 import http.client
 import ipaddress
 import json
+
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
 import re
 import socket
 import ssl
@@ -621,7 +625,7 @@ def extract_html_signals(html: str) -> dict[str, Any]:
 
     for block in ld_blocks:
         try:
-            data = json.loads(block.strip())
+            data = json.loads(block.strip(), parse_constant=_reject_json_constant)
             items = data if isinstance(data, list) else [data]
             for item in items:
                 if isinstance(item, dict):
@@ -631,7 +635,7 @@ def extract_html_signals(html: str) -> dict[str, Any]:
                                 _collect_schema_type(node["@type"])
                     elif "@type" in item:
                         _collect_schema_type(item["@type"])
-        except (json.JSONDecodeError, RecursionError):
+        except (json.JSONDecodeError, ValueError, RecursionError):
             continue
 
     return {
