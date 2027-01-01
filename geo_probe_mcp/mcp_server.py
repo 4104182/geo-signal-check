@@ -41,6 +41,10 @@ TOOL_DEF = {
 }
 
 
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 def send_response(msg: dict[str, Any]) -> None:
     sys.stdout.write(json.dumps(msg, ensure_ascii=False) + "\n")
     sys.stdout.flush()
@@ -165,8 +169,8 @@ def process_raw_line(line: str | bytes) -> None:
     if not stripped:
         return
     try:
-        req = json.loads(stripped)
-    except json.JSONDecodeError:
+        req = json.loads(stripped, parse_constant=_reject_json_constant)
+    except (json.JSONDecodeError, ValueError):
         send_response({
             "jsonrpc": "2.0",
             "id": None,

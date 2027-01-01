@@ -80,6 +80,10 @@ AI_CRAWLER_AGENTS = [
 ]
 
 
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON constant not allowed: {value}")
+
+
 def sanitize_url(raw_url: str) -> str:
     """
     Strip query string, fragment, and embedded credentials for safe error/output display.
@@ -621,7 +625,7 @@ def extract_html_signals(html: str) -> dict[str, Any]:
 
     for block in ld_blocks:
         try:
-            data = json.loads(block.strip())
+            data = json.loads(block.strip(), parse_constant=_reject_json_constant)
             items = data if isinstance(data, list) else [data]
             for item in items:
                 if isinstance(item, dict):
@@ -631,7 +635,7 @@ def extract_html_signals(html: str) -> dict[str, Any]:
                                 _collect_schema_type(node["@type"])
                     elif "@type" in item:
                         _collect_schema_type(item["@type"])
-        except (json.JSONDecodeError, RecursionError):
+        except (json.JSONDecodeError, RecursionError, ValueError):
             continue
 
     return {
