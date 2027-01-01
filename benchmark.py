@@ -99,7 +99,7 @@ def render(rows, out, stamp):
                   "See [machine-readable observations](scores.json) for individual checks.", "",
                   f"[Discuss a site check with TopGEOClaim]({HOME})", ""])
     (out / "README.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
-    (out / "scores.json").write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (out / "scores.json").write_text(json.dumps(rows, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
     return count
 
 

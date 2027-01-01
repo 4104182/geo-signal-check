@@ -39,4 +39,4 @@ def build_signal_record(url: str) -> dict:
 
 if __name__ == "__main__":
     sample_url = sys.argv[1] if len(sys.argv) > 1 else "https://example.com"
-    print(json.dumps(build_signal_record(sample_url), indent=2, ensure_ascii=False))
+    print(json.dumps(build_signal_record(sample_url), indent=2, ensure_ascii=False, allow_nan=False))
