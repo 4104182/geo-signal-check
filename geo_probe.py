@@ -791,13 +791,13 @@ def main() -> int:
     try:
         result = inspect_site(args.url, timeout=args.timeout, total_timeout=args.total_timeout)
     except ValueError as err:
-        print(json.dumps({"error": _sanitize_error_message(err)}, ensure_ascii=False), file=sys.stderr)
+        print(json.dumps({"error": _sanitize_error_message(err)}, ensure_ascii=False, allow_nan=False), file=sys.stderr)
         return 2
 
     if args.pretty:
-        print(json.dumps(result, indent=2, ensure_ascii=False))
+        print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
     else:
-        print(json.dumps(result, ensure_ascii=False))
+        print(json.dumps(result, ensure_ascii=False, allow_nan=False))
     return 0
 
 

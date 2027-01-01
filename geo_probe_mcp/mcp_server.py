@@ -46,7 +46,7 @@ def _reject_json_constant(value: str) -> None:
 
 
 def send_response(msg: dict[str, Any]) -> None:
-    sys.stdout.write(json.dumps(msg, ensure_ascii=False) + "\n")
+    sys.stdout.write(json.dumps(msg, ensure_ascii=False, allow_nan=False) + "\n")
     sys.stdout.flush()
 
 
@@ -89,7 +89,7 @@ def handle_request(req: dict[str, Any]) -> None:
                 "jsonrpc": "2.0",
                 "id": req_id,
                 "result": {
-                    "content": [{"type": "text", "text": json.dumps(data, indent=2, ensure_ascii=False)}]
+                    "content": [{"type": "text", "text": json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False)}]
                 },
             })
         except Exception as err:
@@ -99,7 +99,7 @@ def handle_request(req: dict[str, Any]) -> None:
                 "result": {
                     "isError": True,
                     "content": [
-                        {"type": "text", "text": json.dumps({"error": _sanitize_error_message(err)}, ensure_ascii=False)}
+                        {"type": "text", "text": json.dumps({"error": _sanitize_error_message(err)}, ensure_ascii=False, allow_nan=False)}
                     ],
                 },
             })
